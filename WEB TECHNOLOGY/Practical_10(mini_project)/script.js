@@ -1,4 +1,3 @@
-// DOM Elements
 const taskInput = document.getElementById('taskInput');
 const addTaskBtn = document.getElementById('addTaskBtn');
 const taskList = document.getElementById('taskList');
@@ -7,20 +6,16 @@ const filterBtns = document.querySelectorAll('.filter-btn');
 const taskForm = document.getElementById('taskForm');
 const liveStatus = document.getElementById('liveStatus');
 
-// Tasks array to store all tasks
 let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
 let currentFilter = localStorage.getItem('taskFilter') || 'all';
 
-// Initialize the app
 function init() {
     renderTasks();
     updateTaskCount();
     
-    // Event Listeners
     taskForm.addEventListener('submit', addTask);
     addTaskBtn.setAttribute('aria-label', 'Add task');
     
-    // Delegate interactions within the task list
     taskList.addEventListener('change', (e) => {
         if (e.target.classList.contains('task-checkbox')) {
             const li = e.target.closest('li');
@@ -37,15 +32,11 @@ function init() {
         }
     });
     
-    // Filter button event listeners
     filterBtns.forEach(btn => {
         btn.addEventListener('click', function() {
-            // Remove active class from all buttons
             filterBtns.forEach(b => b.classList.remove('active'));
-            // Add active class to clicked button
             this.classList.add('active');
             currentFilter = this.dataset.filter;
-            // Update aria-pressed for accessibility
             filterBtns.forEach(b => b.setAttribute('aria-pressed', String(b === this)));
             localStorage.setItem('taskFilter', currentFilter);
             renderTasks();
@@ -53,7 +44,6 @@ function init() {
     });
 }
 
-// Add a new task
 function addTask(e) {
     if (e && typeof e.preventDefault === 'function') e.preventDefault();
     const text = taskInput.value.trim();
@@ -77,12 +67,10 @@ function addTask(e) {
     updateTaskCount();
     setStatus('Task added.');
 
-    // Clear input
     taskInput.value = '';
     taskInput.focus();
 }
 
-// Delete a task
 function deleteTask(id) {
     tasks = tasks.filter(task => task.id !== id);
     saveTasks();
@@ -91,7 +79,6 @@ function deleteTask(id) {
     setStatus('Task deleted.');
 }
 
-// Toggle task completion
 function toggleTaskCompletion(id) {
     tasks = tasks.map(task => {
         if (task.id === id) {
@@ -105,14 +92,11 @@ function toggleTaskCompletion(id) {
     setStatus('Task updated.');
 }
 
-// Save tasks to localStorage
 function saveTasks() {
     localStorage.setItem('tasks', JSON.stringify(tasks));
 }
 
-// Render tasks based on current filter
 function renderTasks() {
-    // Filter tasks based on current selection
     let filteredTasks = tasks;
     if (currentFilter === 'pending') {
         filteredTasks = tasks.filter(task => !task.completed);
@@ -120,7 +104,6 @@ function renderTasks() {
         filteredTasks = tasks.filter(task => task.completed);
     }
     
-    // Clear the task list
     taskList.innerHTML = '';
     
     if (filteredTasks.length === 0) {
@@ -133,7 +116,6 @@ function renderTasks() {
         return;
     }
     
-    // Create and append task items
     filteredTasks.forEach(task => {
         const li = document.createElement('li');
         li.className = `task-item ${task.completed ? 'completed' : ''}`;
@@ -147,7 +129,7 @@ function renderTasks() {
 
         const textSpan = document.createElement('span');
         textSpan.className = 'task-text';
-        textSpan.textContent = task.text; // prevents XSS
+    textSpan.textContent = task.text;
 
         const deleteBtn = document.createElement('button');
         deleteBtn.className = 'delete-btn';
@@ -162,7 +144,6 @@ function renderTasks() {
     });
 }
 
-// Update task count
 function updateTaskCount() {
     const totalTasks = tasks.length;
     const completedTasks = tasks.filter(task => task.completed).length;
@@ -171,11 +152,9 @@ function updateTaskCount() {
     taskCount.textContent = `Total: ${totalTasks} | Pending: ${pendingTasks} | Completed: ${completedTasks}`;
 }
 
-// Announce changes for assistive tech
 function setStatus(message) {
     if (!liveStatus) return;
     liveStatus.textContent = message;
 }
 
-// Initialize the app when the page loads
 document.addEventListener('DOMContentLoaded', init);
